@@ -15,38 +15,134 @@
 (function (root) {
   "use strict";
 
-  var NON_CODE_PREFIXES = new Set([
-    "HTTP", "HTTPS", "UTF", "MP", "H264", "H265", "X264", "X265",
-    "AAC", "ISO", "RFC", "SHA", "MD5", "CSS", "HTML", "JSON", "API",
-    "CDN", "DNS", "TLS", "SSL", "VPN", "SKU", "USD", "EUR", "GBP",
-    "CNY", "JPY", "AV1", "VP9", "MPEG", "PCM", "RGB", "RGBA", "SVG",
-    "PNG", "JPG", "WEBP", "GIF", "PDF", "ZIP", "RAR", "UTC", "GMT",
+  var KNOWN_JAV_PREFIXES = new Set([
+    "ABP", "ABW", "ADN", "AID", "AKA", "AMBI", "APAK", "APNS", "AQUA",
+    "ARBB", "ARMG", "ASFB", "ATOM", "AUKG", "AVOP", "AVSA", "AWT", "BABB",
+    "BBAN", "BIJN", "BLK", "BOKD", "BOMB", "BONY", "CAWD", "CEMD",
+    "CHRV", "CJOD", "CJSN", "CLUB", "CMN", "COSQ", "CRS", "CWP", "DASD",
+    "DASS", "DDB", "DDT", "DGC", "DLDSS", "DMOW", "DOCP", "DOKS",
+    "DOL", "DOR", "DPMI", "DPN", "DQN", "DRPT", "DSD", "DSK",
+    "DVAJ", "DVRT", "EBOD", "EKDV", "EMO", "ENKI", "ERB", "ESK", "ESW",
+    "EYAN", "FALENO", "FCDC", "FERA", "FLNS", "FNS", "FONE", "FSDSS",
+    "FSET", "FTHT", "FTV", "FWD", "GAMA", "GAPT", "GBS", "GDT",
+    "GIGL", "GKI", "GMA", "GMS", "GOJU", "GONE", "GVG",
+    "HAVD", "HBAD", "HBN", "HBS", "HDO", "HEY", "HFD", "HHI", "HND",
+    "HODV", "HOMA", "HON", "HONB", "HOPB", "HPN", "HSD", "HSM",
+    "HUNT", "HUNTA", "HUNTB", "IBW", "ICH", "IDBD", "IEP", "IESP", "IKU", "IENE",
+    "IMA", "IMGN", "INDI", "IPX", "IPZZ", "IPTD", "IRO", "ISD", "ISJ",
+    "ITOP", "IW", "IYO", "JAC", "JBS", "JCH", "JDB", "JFB", "JKS", "JMF",
+    "JOB", "JOHS", "JOT", "JPS", "JSS", "JUC", "JUFE", "JUL", "JUNY",
+    "JUX", "KAA", "KAB", "KAG", "KAM", "KANE", "KAR", "KAVR", "KAWD",
+    "KBI", "KCD", "KCP", "KDK", "KEA", "KEI", "KFA", "KHF", "KIM",
+    "KIR", "KIS", "KKD", "KMI", "KMP", "KNS", "KOC", "KOH", "KOM", "KPL",
+    "KRB", "KSB", "KSS", "KTB", "KTK", "KTR", "KUF", "KUS", "KUSE", "LAK",
+    "LAM", "LAO", "LAX", "LCD", "LEB", "LIG", "LIL", "LLS", "LMA", "LMB",
+    "LMD", "LMP", "LND", "LULU", "LUNA", "MAKO", "MAM",
+    "MARD", "MASA", "MBR", "MCDV", "MDE", "MDS", "MDTM", "MEA", "MEG",
+    "MEK", "MES", "MEYD", "MGM", "MGT", "MIA", "MIAA", "MIDE", "MIDV", "MIG",
+    "MIGD", "MIHA", "MIHD", "MIK", "MIKA", "MIKO", "MIM", "MIND", "MIRD",
+    "MISM", "MIST", "MIV", "MKC", "MKEY", "MKMP", "MMB", "MMD", "MML",
+    "MMT", "MNG", "MOE", "MOK",
+    "MON", "MOO", "MOP", "MPA", "MPD", "MPZ", "MRSS", "MSC", "MSD",
+    "MSG", "MSM", "MSS", "MST", "MTH", "MTM", "MUKD", "MUKK", "MUM",
+    "MUMS", "MURA", "MVS", "MYK", "NAB", "NAC", "NAF", "NAH", "NAK", "NAM",
+    "NAN", "NAO", "NAT", "NAX", "NBD", "NBE", "NCI", "NEK", "NFA",
+    "NFD", "NFG", "NHD", "NIK", "NIN", "NINA", "NINE", "NIT", "NKK", "NKN",
+    "NKR", "NMO", "NMQ", "NMS", "NNP", "NOD", "NOP", "NPG", "NPS", "NSA",
+    "NSD", "NSFS", "NSP",
+    "NTD", "NTR", "NTRH", "NUK", "NUR", "NVT", "NYH", "OBA", "OFJE", "OGL",
+    "OGR", "OKSN", "OLM", "ONSD", "ORC", "OVG", "OYC", "PAA", "PAC",
+    "PAK", "PBD", "PGD", "PGM", "PGR", "PHD", "PLA", "PLB", "PMD", "POK",
+    "PON", "PPD", "PPT", "PRED", "PRP", "PSD", "PSS", "PTK", "PTS",
+    "PYM", "RBD", "RCD", "RCT", "RCTD", "RDT", "REB", "REM", "REN", "REP",
+    "RES", "RGD", "RHS", "RKI", "RMD", "RMI", "RNR", "ROK", "ROM", "RON",
+    "ROOM", "RSD", "RSE", "RSP", "RTP", "RVT", "RYZ", "S2M", "SACE", "SAD",
+    "SAK", "SAL", "SAN", "SAP", "SAQ", "SAR", "SBC", "SBF", "SBN", "SCD",
+    "SCE", "SCJ", "SCM", "SCOP", "SCX", "SDB", "SDDE", "SDDM", "SDJS",
+    "SDMF", "SDMS", "SDMT", "SDNM", "SDP", "SDS", "SDT", "SDVD", "SEI",
+    "SEK", "SEN", "SEO", "SEP", "SER", "SFC", "SFM", "SGA", "SGR", "SHD",
+    "SHK", "SHM", "SIB", "SID", "SIK", "SILK", "SIRO", "SJB", "SKD",
+    "SKK", "SKM", "SLA", "SLB", "SLD", "SMD", "SMK", "SML", "SMM", "SMP",
+    "SMS", "SNA", "SNB", "SNC", "SND", "SNIS", "SNK", "SNN", "SNP", "SNS",
+    "SOD", "SONE", "SPA", "SPD", "SPZ", "SRB", "SRO", "SRS", "SSC",
+    "SSIS", "SSNI", "SSR", "STA", "STAR", "STARS", "STC", "STD", "STM", "STO", "STP",
+    "STR", "STS", "STV", "SUK", "SUP", "SUZ", "SVD", "SWD",
+    "SWS", "SYA", "SYK", "SYS", "TAB", "TAD", "TAM", "TAO",
+    "TAS", "TBB", "TBD", "TBF", "TBK", "TBL", "TBM", "TBO", "TBP", "TBS",
+    "TBT", "TBW", "TCD", "TDD", "TDP", "TDT", "TEK", "TEL", "TGP",
+    "THN", "THZ", "TIG", "TIK", "TIN", "TIP", "TJB", "TJK", "TKB", "TKD",
+    "TKI", "TKM", "TKN", "TKP", "TKS", "TKU", "TLB", "TLD", "TMA", "TMB",
+    "TMD", "TMI", "TMM", "TMN", "TMP", "TMR", "TMS", "TMT", "TNB", "TND",
+    "TNP", "TNR", "TNS", "TOB", "TOD", "TOK", "TON",
+    "TPD", "TPN", "TPP", "TPR", "TPS", "TRB", "TRD", "TRG", "TRK", "TRN",
+    "TRP", "TRS", "TRT", "TRU", "TRY", "TSD", "TSE", "TSF", "TSG", "TSH",
+    "TSK", "TSL", "TSM", "TSN", "TSP", "TSS", "TST", "TSU", "TSV", "TTB",
+    "TTC", "TTD", "TTF", "TTG", "TTI", "TTK", "TTM", "TTN", "TTP", "TTR",
+    "TTS", "TTW", "TUB", "TUK", "TUM", "TUR", "TWD", "TWK", "TWP", "TWS",
+    "TYH", "TYM", "TYS", "UBD", "UDA", "UDD", "UDON", "UEM", "UMD",
+    "UMI", "UNI", "URA", "VAG", "VAN", "VDD", "VEC", "VEO", "VGD", "VHD",
+    "VIN", "VRT", "VVD", "WAA", "WAAA", "WAN", "WAT",
+  ]);
+
+  var KNOWN_DIGIT_PREFIX_SUFFIXES = new Set([
+    "MIUM", "GANA", "LUXU", "ARA", "SERA", "MAAN", "PIYO", "KIRAY",
   ]);
 
   /**
    * Extracts a canonical JAV release code from page title, URL, or user input.
    */
-  function extractJavCode(rawText) {
+  function buildStandardCode(prefix, digits) {
+    return KNOWN_JAV_PREFIXES.has(prefix) ? prefix + "-" + digits : "";
+  }
+
+  function buildDigitPrefixCode(token, digits) {
+    var suffix = token.replace(/^\d+/, "");
+    return KNOWN_DIGIT_PREFIX_SUFFIXES.has(suffix) ? token + "-" + digits : "";
+  }
+
+  function extractJavCode(rawText, options) {
     var text = String(rawText || "").toUpperCase();
     if (!text) return "";
+
+    if (options && options.exact) {
+      var exactText = text.trim();
+      var exactFc2 = exactText.match(/^FC2[-_ ]?PPV[-_ ]?(\d{5,8})$/);
+      if (exactFc2) {
+        return "FC2-PPV-" + exactFc2[1];
+      }
+      var exactStandard = exactText.match(/^([A-Z]{2,6})[-_ ](\d{3,5})$/);
+      if (exactStandard) {
+        var standardCode = buildStandardCode(exactStandard[1], exactStandard[2]);
+        if (standardCode) return standardCode;
+      }
+      var exactDigitPrefix = exactText.match(/^(\d{2,3}[A-Z]{2,5})[-_ ](\d{3,5})$/);
+      if (exactDigitPrefix) {
+        var digitPrefixCode = buildDigitPrefixCode(exactDigitPrefix[1], exactDigitPrefix[2]);
+        if (digitPrefixCode) return digitPrefixCode;
+      }
+      var exactUncensored = exactText.match(/^(\d{6})[-_](\d{3})$/);
+      if (exactUncensored) {
+        return exactUncensored[1] + "-" + exactUncensored[2];
+      }
+      return "";
+    }
 
     var fc2Match = text.match(/FC2[-_ ]?PPV[-_ ]?(\d{5,8})/i);
     if (fc2Match) {
       return "FC2-PPV-" + fc2Match[1];
     }
 
-    var digitPrefixMatch = text.match(/(?:^|[^A-Z0-9])(\d{2,3}[A-Z]{2,5})[-_ ]?(\d{3,5})(?=$|[^A-Z0-9])/);
+    var digitPrefixMatch = text.match(/(?:^|[^A-Z0-9])(\d{2,3}[A-Z]{2,5})[-_ ](\d{3,5})(?=$|[^A-Z0-9])/);
     if (digitPrefixMatch) {
-      return digitPrefixMatch[1] + "-" + digitPrefixMatch[2];
+      var digitCode = buildDigitPrefixCode(digitPrefixMatch[1], digitPrefixMatch[2]);
+      if (digitCode) return digitCode;
     }
 
-    var stdRegex = /(?:^|[^A-Z0-9])([A-Z]{2,6})[-_](\d{3,5})(?=$|[^A-Z0-9])/g;
+    var stdRegex = /(?:^|[^A-Z0-9])([A-Z]{2,6})[-_ ](\d{3,5})(?=$|[^A-Z0-9])/g;
     var match;
     while ((match = stdRegex.exec(text)) !== null) {
-      var prefix = match[1];
-      if (!NON_CODE_PREFIXES.has(prefix)) {
-        return prefix + "-" + match[2];
-      }
+      var code = buildStandardCode(match[1], match[2]);
+      if (code) return code;
     }
 
     var uncensoredMatch = text.match(/(?:^|[^0-9])(\d{6})[-_](\d{3})(?=$|[^0-9])/);
@@ -57,11 +153,33 @@
     return "";
   }
 
+  function extractJavCodeFromPath(pathname) {
+    var pathText = String(pathname || "");
+    try {
+      pathText = decodeURIComponent(pathText);
+    } catch (e) {}
+    var segments = pathText.split("/");
+    for (var i = 0; i < segments.length; i++) {
+      var segment = segments[i].trim();
+      if (!segment) continue;
+      var candidate = segment.replace(/\.(?:mp4|m4v|mkv|avi|wmv|flv|mov|webm|m3u8|ts|srt|vtt|html?|php)$/i, "");
+      var code = extractJavCode(candidate, { exact: true });
+      if (code) return code;
+    }
+    return "";
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { extractJavCode: extractJavCode };
+    module.exports = {
+      extractJavCode: extractJavCode,
+      extractJavCodeFromPath: extractJavCodeFromPath,
+    };
   }
   if (typeof globalThis !== "undefined") {
-    globalThis.__JAV_SUB_UTILS__ = { extractJavCode: extractJavCode };
+    globalThis.__JAV_SUB_UTILS__ = {
+      extractJavCode: extractJavCode,
+      extractJavCodeFromPath: extractJavCodeFromPath,
+    };
   }
   if (typeof window === "undefined" || typeof document === "undefined") {
     return;
@@ -329,9 +447,11 @@
     var detected =
       extractJavCode(document.title) ||
       extractJavCode(h1 ? h1.textContent : "") ||
-      extractJavCode(window.location.pathname);
+      extractJavCodeFromPath(window.location.pathname);
     if (!detected) return;
-    loadForCode(detected);
+    currentCode = detected;
+    currentSubtitles = [];
+    renderPanel("检测到番号 " + detected + "，点击「加载」查询字幕");
   }
 
   setTimeout(init, 1500);
