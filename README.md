@@ -73,6 +73,8 @@ While watching any local or streamed video in **mpv**, press **`Alt+j`** to extr
 
 Auto-detects JAV release codes (`SONE-248`, `300MIUM-1024`, `FC2-PPV-*`, `010322-001`, etc.) on any HTML5 `<video>` page, queries the open JSON API, and injects `.vtt` tracks (`zh-Hans`, `zh-Hant`, `en`, `ja`) directly via Blob `<track>`:
 
+To avoid mistaking ordinary page titles or URL paths for release codes, automatic detection only accepts known studio prefixes written in uppercase, and only accepts whole path segments. Word-like prefixes in paths also require uppercase or zero-padded numbers. When a code is detected, the panel first asks for confirmation; subtitle lookups only start after you click `加载`. Manual input still accepts case-insensitive and space-separated release codes.
+
 - **1-Click Install (Tampermonkey / Violentmonkey):**
   [`https://raw.githubusercontent.com/stremio-sub-dev/stremio-jav-subtitles/main/scripts/jav-subtitles-overlay.user.js`](https://raw.githubusercontent.com/stremio-sub-dev/stremio-jav-subtitles/main/scripts/jav-subtitles-overlay.user.js)
 - **Web Installer:** https://jav50.com/en/addon · https://javbuzz.com/en/addon
