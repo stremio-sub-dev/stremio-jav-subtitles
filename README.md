@@ -69,6 +69,17 @@ While watching any local or streamed video in **mpv**, press **`Alt+j`** to extr
 
 ---
 
+## Browser Userscript (Any HTML5 Video Player) / 全网通用浏览器字幕外挂
+
+Auto-detects JAV release codes (`SONE-248`, `300MIUM-1024`, `FC2-PPV-*`, `010322-001`, etc.) on any HTML5 `<video>` page, queries the open JSON API, and injects `.vtt` tracks (`zh-Hans`, `zh-Hant`, `en`, `ja`) directly via Blob `<track>`:
+
+- **1-Click Install (Tampermonkey / Violentmonkey):**
+  [`https://raw.githubusercontent.com/stremio-sub-dev/stremio-jav-subtitles/main/scripts/jav-subtitles-overlay.user.js`](https://raw.githubusercontent.com/stremio-sub-dev/stremio-jav-subtitles/main/scripts/jav-subtitles-overlay.user.js)
+- **Web Installer:** https://jav50.com/en/addon · https://javbuzz.com/en/addon
+- **Local Script:** [`scripts/jav-subtitles-overlay.user.js`](./scripts/jav-subtitles-overlay.user.js)
+
+---
+
 ## Companion Tools & Archives / 相关合规索引工具
 
 - **Subtitle Web Archive (No Streams / 纯字幕库):** https://dojav.com/en
