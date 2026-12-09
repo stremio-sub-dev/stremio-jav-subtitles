@@ -45,11 +45,51 @@ test("rejects false positives from URL path segments", () => {
   }
 });
 
+test("rejects month and ordinary English word prefixes in free text", () => {
+  const falsePositives = [
+    "Released Sep 2024",
+    "Room 1234 tour",
+    "Star 2024 awards",
+    "Mon 2024",
+    "Tel 12345",
+    "Res 1080",
+    "Sep-2024 report",
+    "Room-1234 tour",
+    "Star-2024 awards",
+    "Mon-2024 schedule",
+    "Tel-12345 support",
+    "Res-1080 display",
+  ];
+
+  for (const text of falsePositives) {
+    assert.strictEqual(extractJavCode(text), "", text);
+  }
+});
+
+test("rejects lowercase ambiguous prefixes in URL paths", () => {
+  const falsePositivePaths = [
+    "/2024/sep-2024",
+    "/room-1234",
+    "/blog/star-2024",
+    "/mon-2024",
+    "/tel-12345",
+    "/res-1080",
+    "/lcd-1234",
+    "/2024/phd-2024",
+    "/sms-1234",
+    "/tbd-2024",
+  ];
+
+  for (const pathname of falsePositivePaths) {
+    assert.strictEqual(extractJavCodeFromPath(pathname), "", pathname);
+  }
+});
+
 test("still extracts real release codes from titles and filenames", () => {
   const cases = {
     "SONE-248 1080p": "SONE-248",
     "[JavHD] SONE-248-C 1080p.mp4": "SONE-248",
-    "ssis_816.mkv": "SSIS-816",
+    "SSIS-816.mkv": "SSIS-816",
     "WAAA-719-UC.mp4": "WAAA-719",
     "MIAA-123": "MIAA-123",
     "IPX-123": "IPX-123",
@@ -71,10 +111,24 @@ test("still extracts real release codes from titles and filenames", () => {
   }
 });
 
+test("free-text detection requires upper-case studio prefixes", () => {
+  assert.strictEqual(extractJavCode("sone-248 review"), "");
+  assert.strictEqual(extractJavCode("Sone-248 review"), "");
+  assert.strictEqual(extractJavCode("SONE-248 review"), "SONE-248");
+});
+
+test("manual input accepts case-insensitive and space-separated codes", () => {
+  assert.strictEqual(extractJavCode("sone 248", { manual: true }), "SONE-248");
+  assert.strictEqual(extractJavCode("Sone-248", { manual: true }), "SONE-248");
+  assert.strictEqual(extractJavCode("300mium 1024", { manual: true }), "300MIUM-1024");
+});
+
 test("only accepts a release code when it is an entire path segment", () => {
   const cases = {
     "/watch/SONE-248": "SONE-248",
     "/watch/sone-248/1080p": "SONE-248",
+    "/watch/HUNT-123": "HUNT-123",
+    "/watch/room-0123": "ROOM-0123",
     "/videos/300MIUM-1024.mp4": "300MIUM-1024",
     "/v/010322-001": "010322-001",
     "/watch/SONE-248-1080p": "",

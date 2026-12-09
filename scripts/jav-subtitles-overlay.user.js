@@ -88,6 +88,36 @@
     "MIUM", "GANA", "LUXU", "ARA", "SERA", "MAAN", "PIYO", "KIRAY",
   ]);
 
+  // Studio prefixes that double as common English words. In URL paths these
+  // only count when the original text keeps them uppercase or the number is
+  // zero-padded; otherwise slugs such as /room-1234 and /sep-2024 are noise.
+  var AMBIGUOUS_AUTO_PREFIXES = new Set([
+    "AID", "AQUA", "ATOM", "CLUB", "EMO", "FONE", "GAMA", "GONE", "HEY",
+    "HUNT", "HUNTA", "HUNTB", "JAC", "JOB", "JUL", "LAX", "LIL", "LUNA",
+    "MIA", "MIND", "MIST", "MOE", "MON", "MOO", "MUM", "NAB", "NAN",
+    "NAT", "NIN", "NINA", "NINE", "NIT", "NOD", "NOP", "ORC", "PAC",
+    "PLA", "POK", "PON", "REM", "REN", "REP", "RES", "ROK", "ROM",
+    "RON", "ROOM", "SAD", "SAL", "SAN", "SAP", "SAR", "SEI", "SEK",
+    "SEN", "SEO", "SEP", "SER", "SILK", "SPA", "STAR", "STARS", "STD",
+    "SUP", "SYS", "TAB", "TAD", "TAM", "TAO", "TAS", "TEK", "TEL",
+    "TIG", "TIK", "TIN", "TIP", "TOB", "TOD", "TOK", "TON", "TRU",
+    "TRY", "TUB", "TUK", "TUM", "TUR", "UNI", "VAN", "VIN", "WAN", "WAT",
+    "BOMB", "BONY", "ICH", "IEP", "IKU", "IMA", "INDI", "IRO", "ISD",
+    "KAB", "KAM", "KAR", "KEA", "KEI", "KIM", "KIR", "KOH", "KOM", "KUS",
+    "LAM", "LAO", "LCD", "LEB", "LIG", "LULU", "MAKO", "MAM", "MASA",
+    "MEA", "MEG", "MEK", "MES", "MGM", "MIG", "MIK", "MIM", "MOP", "MPA",
+    "MSG", "MST", "MTH", "MUMS", "MURA", "NAC", "NAF", "NAH", "NAM",
+    "NAO", "NEK", "NIK", "NPG", "NPS", "NSA", "NTD", "NTR", "NUR", "OBA",
+    "OGL", "PAK", "PGM", "PHD", "PPT", "PRED", "PSD", "PTS", "RCD", "RCT",
+    "RHS", "RKI", "RMI", "RNR", "RSP", "RTP", "SAK", "SBC", "SCD", "SCE",
+    "SCM", "SDP", "SDS", "SFC", "SIB", "SID", "SIRO", "SLA", "SMD", "SMP",
+    "SMS", "SNA", "SNB", "SNP", "SNS", "SOD", "SPD", "SRS", "SSC", "SSR",
+    "STP", "STS", "STV", "TBD", "TBS", "TDP", "THZ", "TLD", "TMD", "TMI",
+    "TMP", "TMS", "TMT", "TPP", "TPS", "TRP", "TRT", "TSE", "TSH", "TSP",
+    "TSV", "TTC", "TTF", "TTS", "TTP", "TWD", "UDON", "UMD", "UMI", "URA",
+    "VAG", "VHD", "VRT",
+  ]);
+
   /**
    * Extracts a canonical JAV release code from page title, URL, or user input.
    */
@@ -100,45 +130,64 @@
     return KNOWN_DIGIT_PREFIX_SUFFIXES.has(suffix) ? token + "-" + digits : "";
   }
 
-  function extractJavCode(rawText, options) {
-    var text = String(rawText || "").toUpperCase();
+  function isConfidentPathPrefix(prefix, digits, originalPrefix) {
+    if (!AMBIGUOUS_AUTO_PREFIXES.has(prefix)) return true;
+    if (originalPrefix === originalPrefix.toUpperCase()) return true;
+    return /^0\d{2,5}$/.test(digits);
+  }
+
+  function extractExactCode(rawText, mode) {
+    var text = String(rawText || "").trim();
     if (!text) return "";
 
-    if (options && options.exact) {
-      var exactText = text.trim();
-      var exactFc2 = exactText.match(/^FC2[-_ ]?PPV[-_ ]?(\d{5,8})$/);
-      if (exactFc2) {
-        return "FC2-PPV-" + exactFc2[1];
-      }
-      var exactStandard = exactText.match(/^([A-Z]{2,6})[-_ ](\d{3,5})$/);
-      if (exactStandard) {
-        var standardCode = buildStandardCode(exactStandard[1], exactStandard[2]);
+    var separators = mode === "manual" ? "[-_ ]" : "[-_]";
+    var fc2 = text.match(/^FC2[-_ ]?PPV[-_ ]?(\d{5,8})$/i);
+    if (fc2) {
+      return "FC2-PPV-" + fc2[1];
+    }
+
+    var standard = text.match(new RegExp("^([A-Za-z]{2,6})" + separators + "(\\d{3,5})$"));
+    if (standard) {
+      var standardPrefix = standard[1].toUpperCase();
+      var confident = mode === "manual" || isConfidentPathPrefix(standardPrefix, standard[2], standard[1]);
+      if (confident) {
+        var standardCode = buildStandardCode(standardPrefix, standard[2]);
         if (standardCode) return standardCode;
       }
-      var exactDigitPrefix = exactText.match(/^(\d{2,3}[A-Z]{2,5})[-_ ](\d{3,5})$/);
-      if (exactDigitPrefix) {
-        var digitPrefixCode = buildDigitPrefixCode(exactDigitPrefix[1], exactDigitPrefix[2]);
-        if (digitPrefixCode) return digitPrefixCode;
-      }
-      var exactUncensored = exactText.match(/^(\d{6})[-_](\d{3})$/);
-      if (exactUncensored) {
-        return exactUncensored[1] + "-" + exactUncensored[2];
-      }
-      return "";
     }
+
+    var digitPrefix = text.match(new RegExp("^(\\d{2,3}[A-Za-z]{2,5})" + separators + "(\\d{3,5})$"));
+    if (digitPrefix) {
+      var digitPrefixCode = buildDigitPrefixCode(digitPrefix[1].toUpperCase(), digitPrefix[2]);
+      if (digitPrefixCode) return digitPrefixCode;
+    }
+
+    var uncensored = text.match(new RegExp("^(\\d{6})" + separators + "(\\d{3})$"));
+    if (uncensored) {
+      return uncensored[1] + "-" + uncensored[2];
+    }
+
+    return "";
+  }
+
+  function extractAutoCode(rawText) {
+    var text = String(rawText || "");
+    if (!text) return "";
 
     var fc2Match = text.match(/FC2[-_ ]?PPV[-_ ]?(\d{5,8})/i);
     if (fc2Match) {
       return "FC2-PPV-" + fc2Match[1];
     }
 
-    var digitPrefixMatch = text.match(/(?:^|[^A-Z0-9])(\d{2,3}[A-Z]{2,5})[-_ ](\d{3,5})(?=$|[^A-Z0-9])/);
+    var upperText = text.toUpperCase();
+
+    var digitPrefixMatch = upperText.match(/(?:^|[^A-Z0-9])(\d{2,3}[A-Z]{2,5})[-_](\d{3,5})(?=$|[^A-Z0-9])/);
     if (digitPrefixMatch) {
       var digitCode = buildDigitPrefixCode(digitPrefixMatch[1], digitPrefixMatch[2]);
       if (digitCode) return digitCode;
     }
 
-    var stdRegex = /(?:^|[^A-Z0-9])([A-Z]{2,6})[-_ ](\d{3,5})(?=$|[^A-Z0-9])/g;
+    var stdRegex = /(?:^|[^A-Za-z0-9])([A-Z]{2,6})[-_](\d{3,5})(?=$|[^A-Za-z0-9])/g;
     var match;
     while ((match = stdRegex.exec(text)) !== null) {
       var code = buildStandardCode(match[1], match[2]);
@@ -151,6 +200,13 @@
     }
 
     return "";
+  }
+
+  function extractJavCode(rawText, options) {
+    var opts = options || {};
+    if (opts.manual) return extractExactCode(rawText, "manual");
+    if (opts.exact) return extractExactCode(rawText, "path");
+    return extractAutoCode(rawText);
   }
 
   function extractJavCodeFromPath(pathname) {
@@ -343,7 +399,7 @@
     input.style.cssText = "flex:1;min-width:0;background:#1a1a22;color:#f2f0ea;border:1px solid rgba(255,255,255,0.14);border-radius:6px;padding:4px 7px;font-size:11.5px;";
     var goBtn = createEl("button", "background:#d6b36a;color:#0b0b0d;border:none;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer;font-size:11.5px;", "加载");
     goBtn.onclick = function () {
-      var nextCode = extractJavCode(input.value) || input.value.trim().toUpperCase();
+      var nextCode = extractJavCode(input.value, { manual: true }) || input.value.trim().toUpperCase();
       if (nextCode) loadForCode(nextCode);
     };
     row.appendChild(input);
