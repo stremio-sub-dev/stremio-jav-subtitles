@@ -87,3 +87,13 @@ To avoid mistaking ordinary page titles or URL paths for release codes, automati
 - **Subtitle Web Archive (No Streams / 纯字幕库):** https://dojav.com/en
 - **Release Code & Actress Encyclopedia / 番号与女优百科:** https://jujav.com/en
 - **License:** [MIT](./LICENSE)
+
+---
+
+## 维护与回报 / Maintenance & Reporting
+
+本仓已按 B2 判定（opc/t_25538662）并入 JAV50 四站管线（jav50.com / javbuzz.com / dojav.com / jujav.com）的统一回报与维护周期：每日/每周随 JAV50 管线汇报站点状态、最近提交与广告收入摘要，不再单独重启或归档。
+
+- **回报字段**：站点状态取 `https://jav50.com/stremio/manifest.json` 和 `https://javbuzz.com/stremio/manifest.json` 的 HTTP 状态；最近提交取 `git log -1 --format='%h %cs %s' origin/main`；广告收入写无，由 JAV50 统一核算。
+- **维护周期**：每周随 JAV50 周报检查一次两个 manifest 入口能否打开，并运行 `node --test tests/extract.test.js` 确认现有识别测试全部通过。
+- **详细说明**：[docs/2026-12-20-并入JAV50管线与维护周期.md](./docs/2026-12-20-并入JAV50管线与维护周期.md)
