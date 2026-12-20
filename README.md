@@ -92,8 +92,10 @@ To avoid mistaking ordinary page titles or URL paths for release codes, automati
 
 ## 维护与回报 / Maintenance & Reporting
 
-本仓已按 B2 判定（opc/t_25538662）并入 JAV50 四站管线（jav50.com / javbuzz.com / dojav.com / jujav.com）的统一回报与维护周期：每日/每周随 JAV50 管线汇报站点状态、最近提交与广告收入摘要，不再单独重启或归档。
+本仓按 B2 判定（opc/t_25538662）不重启、不归档，计划纳入 JAV50 四站管线（jav50.com / javbuzz.com / dojav.com / jujav.com）的日报与维护周期。
 
-- **回报字段**：站点状态取 `https://jav50.com/stremio/manifest.json` 和 `https://javbuzz.com/stremio/manifest.json` 的 HTTP 状态；最近提交取 `git log -1 --format='%h %cs %s' origin/main`；广告收入写无，由 JAV50 统一核算。
-- **维护周期**：每周随 JAV50 周报检查一次两个 manifest 入口能否打开，并运行 `node --test tests/extract.test.js` 确认现有识别测试全部通过。
-- **详细说明**：[docs/2026-12-20-并入JAV50管线与维护周期.md](./docs/2026-12-20-并入JAV50管线与维护周期.md)
+**当前状态：尚未接入 JAV50。** JAV50 的每日/每周调度和采集脚本（`deploy/hermes/adult_sop_schedules.json`、`scripts/run_growth_sop.py`）里还没有本仓条目，日报/周报目前不会自动采集本仓状态，48 小时回报断档仍未消除。
+
+- **接入后待采集字段**：站点状态取 `https://jav50.com/stremio/manifest.json` 和 `https://javbuzz.com/stremio/manifest.json` 的 HTTP 状态；最近提交取 `git log -1 --format='%h %cs %s' origin/main`；本仓测试运行 `node --test tests/extract.test.js`；广告收入写无，由 JAV50 统一核算。
+- **接入后维护周期**：每周检查一次两个 manifest 入口能否打开，并运行 `node --test tests/extract.test.js` 确认现有识别测试全部通过；接入完成前需按说明文档人工检查。
+- **详细说明与待办**：[docs/2026-12-20-JAV50管线接入待办与维护周期.md](./docs/2026-12-20-JAV50管线接入待办与维护周期.md)
